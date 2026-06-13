@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "Participant": {
+      "title": "Participant",
+      "description": "Information about registered course participants",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the participant"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the participant"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the participant"
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "Mobile number of the participant"
+        },
+        "organization": {
+          "type": "string",
+          "description": "Organization or Institution"
+        },
+        "courseName": {
+          "type": "string",
+          "description": "Name of the course enrolled in"
+        },
+        "enrollmentDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Enrollment date and time in ISO format"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Inactive"],
+          "description": "Current status of the participant"
+        }
+      },
+      "required": ["id", "fullName", "email", "status"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Tasks created by administrators for particular courses",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique ID of the task"
+        },
+        "courseName": {
+          "type": "string",
+          "description": "The course this task belongs to"
+        },
+        "day": {
+          "type": "integer",
+          "description": "The day number of the task"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the task"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the task"
+        },
+        "reflectionRequired": {
+          "type": "string",
+          "enum": ["Yes", "No"]
+        },
+        "fileUploadRequired": {
+          "type": "string",
+          "enum": ["Yes", "No"]
+        },
+        "allowedFileTypes": {
+          "type": "array"
+        },
+        "maxFileSize": {
+          "type": "number",
+          "description": "Maximum file size allowed in MB"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO start date"
+        },
+        "submissionDeadline": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO submission deadline"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Inactive"],
+          "description": "Course task status"
+        }
+      },
+      "required": ["id", "courseName", "day", "title", "description", "status"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Task submission detail of a participant",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Submission record ID"
+        },
+        "participantEmail": {
+          "type": "string",
+          "description": "Email of submitting participant"
+        },
+        "participantName": {
+          "type": "string",
+          "description": "Name of submitting participant"
+        },
+        "taskId": {
+          "type": "string",
+          "description": "ID of the relative task"
+        },
+        "reflection": {
+          "type": "string",
+          "description": "Self reflection notes"
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "Download URL of the uploaded file"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Name of the file uploaded"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of submission"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Review", "Need Revision", "Verified", "Rejected"],
+          "description": "Submission review status"
+        },
+        "adminComments": {
+          "type": "string",
+          "description": "Comments from administrator during review"
+        }
+      },
+      "required": ["id", "participantEmail", "taskId", "status"]
+    }
+  },
+  "firestore": {
+    "/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/Participant" },
+      "description": "Collection of participants"
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Collection of tasks"
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Collection of task submissions"
+    }
+  }
+}

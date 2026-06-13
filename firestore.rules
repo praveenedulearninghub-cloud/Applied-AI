@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "admin28@gmail.com" ||
+        request.auth.token.email == "admin29@gmail.com"
+      );
+    }
+
+    function isOwner(email) {
+      return isSignedIn() && request.auth.token.email == email;
+    }
+
+    // Participants Collection
+    match /participants/{participantId} {
+      allow read: if isSignedIn() && (
+        isAdmin() || 
+        (resource != null && isOwner(resource.data.email))
+      );
+      allow write: if isAdmin();
+    }
+
+    // Tasks Collection
+    match /tasks/{taskId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Submissions Collection
+    match /submissions/{submissionId} {
+      allow read: if isSignedIn() && (
+        isAdmin() || 
+        (resource != null && isOwner(resource.data.participantEmail))
+      );
+      
+      allow create: if isSignedIn() && (
+        isAdmin() || 
+        request.resource.data.participantEmail == request.auth.token.email
+      );
+
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        (
+          resource != null && 
+          isOwner(resource.data.participantEmail) &&
+          (resource.data.status == "Need Revision" || resource.data.status == "Rejected") &&
+          request.resource.data.status == "Pending Review" &&
+          request.resource.data.participantEmail == resource.data.participantEmail &&
+          request.resource.data.taskId == resource.data.taskId
+        )
+      );
+
+      allow delete: if isAdmin();
+    }
+  }
+}
